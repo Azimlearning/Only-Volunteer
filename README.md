@@ -106,9 +106,10 @@ More detail: [docs/project_documentation.md](docs/project_documentation.md) and 
 
 ## Honest limits
 
+- The live demo's Aid Finder map does not render yet (the Google Cloud project behind the Maps key has billing disabled), and its Alerts page is empty because the stored alerts have expired; the last two screenshots are from the event build.
 - In the live demo, Match Me, AI Analytics, AI News Alerts and the chatbot replay recorded answers; a question that was not recorded gets a message saying so. The Aid Finder "generate" button is not replayed, because Gemini refused that request when the demo was recorded. Sign-in is replaced by an invented demo profile.
 - This was built for a hackathon. The repo has **no automated test suite** yet, and no figure in this README comes from a test run.
-- The screenshots below are from the event build with seeded demo data (the analytics numbers are from that data, not from real users).
+- All numbers in the screenshots come from seeded demo data or the invented demo visitor, not from real users.
 - The success metrics in [docs/hackathon_submission.md](docs/hackathon_submission.md) (matchmaking time saved, aid response rate, volunteer retention) are targets the team set, not measured results.
 - BigQuery and Looker export, multi-language support and native mobile builds are plans, not built features.
 - The current Firestore rules in [firestore.rules](firestore.rules) are permissive for several collections: any signed-in user can edit most volunteer and feed data. Tighten them before real use.
@@ -186,18 +187,24 @@ Aligned with the UN Sustainable Development Goals **1** No Poverty, **2** Zero H
 
 ## Screens
 
+Captured from the [live demo](https://only-volunteer.vercel.app) signed in as the demo visitor, except the last two, which are from the event build (see [Honest limits](#honest-limits)).
+
 <table>
   <tr>
-    <td width="50%"><img src="docs/readme/aid-finder.jpg" alt="Aid Finder with a list of aid resources and a map of Kuala Lumpur"><br><sub><b>Aid Finder.</b> Natural-language search, category filter, results and a map.</sub></td>
-    <td width="50%"><img src="docs/readme/alerts.jpg" alt="Emergency Alerts list with severity labels and locations"><br><sub><b>Emergency alerts.</b> News-driven alerts with severity, place and expiry.</sub></td>
+    <td width="50%"><img src="docs/readme/home.jpg" alt="Home page with the four pillars: Aid Finder, Donation Drive, Opportunities, Match Me"><br><sub><b>Home.</b> Aid, donate, volunteer and match, all in one place.</sub></td>
+    <td width="50%"><img src="docs/readme/analytics.jpg" alt="Analytics with 14 hours and RM150 tiles and a Gemini summary with three suggestions"><br><sub><b>AI analytics.</b> Your numbers plus a Gemini summary and next steps (replayed).</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/readme/analytics.jpg" alt="Analytics dashboard with volunteer, campaign and funds tiles and an AI summary"><br><sub><b>AI analytics.</b> Key numbers plus a Gemini summary with recommendations (demo data).</sub></td>
-    <td width="50%"><img src="docs/readme/match.jpg" alt="Match Me conversation asking about skills and activities"><br><sub><b>Match Me.</b> A short chat that profiles your skills before matching.</sub></td>
+    <td width="50%"><img src="docs/readme/match.jpg" alt="Match Me conversation with the visitor's answer and the next question"><br><sub><b>Match Me.</b> A short chat that profiles your causes and skills before matching (replayed).</sub></td>
+    <td width="50%"><img src="docs/readme/chatbot.jpg" alt="AI Chatbot answering with a list of donation drives and suggested prompts"><br><sub><b>AI Chatbot.</b> Asked for donation drives, it runs the drives tool and lists them (replayed).</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/readme/chatbot.jpg" alt="AI Chatbot with suggested prompts"><br><sub><b>AI Chatbot.</b> Suggested prompts; it can call the other AI features.</sub></td>
-    <td width="50%"></td>
+    <td width="50%"><img src="docs/readme/drives.jpg" alt="Donation drives with amounts raised against targets"><br><sub><b>Donation drives.</b> Live campaigns from Firestore with progress.</sub></td>
+    <td width="50%"><img src="docs/readme/opportunities.jpg" alt="Volunteer opportunities with organisers, slots left and skill tags"><br><sub><b>Opportunities.</b> Volunteer roles and micro-donation requests.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/readme/aid-finder.jpg" alt="Aid Finder with a list of aid resources and a map of Kuala Lumpur"><br><sub><b>Aid Finder</b> (event build). Search, category filter, results and a map.</sub></td>
+    <td width="50%"><img src="docs/readme/alerts.jpg" alt="Emergency Alerts list with severity labels and locations"><br><sub><b>Emergency alerts</b> (event build). News-driven alerts with severity, place and expiry.</sub></td>
   </tr>
 </table>
 
