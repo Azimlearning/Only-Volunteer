@@ -275,14 +275,11 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               children: [
                 // Brand
                 Align(
-                  alignment: Alignment.topRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 48.0),
-                    child: Image.asset(
-                      'assets/onlyvolunteer_logo.png',
-                      height: 360, // 3x bigger
-                      fit: BoxFit.contain,
-                    ),
+                  alignment: Alignment.topCenter,
+                  child: Image.asset(
+                    'assets/onlyvolunteer_logo.png',
+                    height: 180, // 50% smaller
+                    fit: BoxFit.contain,
                   ),
                 ),
                 

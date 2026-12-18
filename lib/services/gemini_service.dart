@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode, debugPrint;
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:http/http.dart' as http;
 import '../core/config.dart';
@@ -308,7 +308,7 @@ Draft a short, clear alert title and 1-2 sentence summary for volunteers. Be fac
       });
       return result.data['response'] as String? ?? Config.chatbotFallbackMessage;
     } catch (e) {
-      print('RAG chat error: $e');
+      debugPrint('RAG chat error: $e');
       // Fallback to regular chat
       return chat(message);
     }
@@ -345,7 +345,7 @@ Draft a short, clear alert title and 1-2 sentence summary for volunteers. Be fac
         'autoExecute': false,
         if (metadata != null && metadata.isNotEmpty) 'metadata': metadata,
       });
-      print('Calling handleAIRequestHttp (web) with userId: $userId');
+      if (kDebugMode) debugPrint('Calling handleAIRequestHttp (web) with userId: $userId');
       final response = await http
           .post(
             url,
@@ -360,7 +360,7 @@ Draft a short, clear alert title and 1-2 sentence summary for volunteers. Be fac
             onTimeout: () => throw TimeoutException('handleAIRequestHttp timed out'),
           );
       if (response.statusCode != 200) {
-        print('handleAIRequestHttp error: ${response.statusCode} ${response.body}');
+        if (kDebugMode) debugPrint('handleAIRequestHttp error: ${response.statusCode} ${response.body}');
         final fallback = await _fallbackToRagOrDirect(message, userId);
         return OrchestratorResult(text: fallback, suggestions: []);
       }
@@ -384,7 +384,7 @@ Draft a short, clear alert title and 1-2 sentence summary for volunteers. Be fac
       final fallback = await _fallbackToRagOrDirect(message, userId);
       return OrchestratorResult(text: fallback, suggestions: []);
     } catch (e) {
-      print('Orchestrator HTTP error: $e');
+      debugPrint('Orchestrator HTTP error: $e');
       final fallback = await _fallbackToRagOrDirect(message, userId);
       return OrchestratorResult(text: fallback, suggestions: []);
     }
@@ -394,7 +394,7 @@ Draft a short, clear alert title and 1-2 sentence summary for volunteers. Be fac
     try {
       return chatWithRAG(message, userId);
     } catch (e) {
-      print('RAG fallback failed: $e');
+      debugPrint('RAG fallback failed: $e');
       return chat(message);
     }
   }
@@ -436,11 +436,11 @@ Draft a short, clear alert title and 1-2 sentence summary for volunteers. Be fac
       final fallback = await _fallbackToRagOrDirect(message, userId);
       return OrchestratorResult(text: fallback, suggestions: []);
     } on FirebaseFunctionsException catch (e) {
-      print('Orchestrator callable error: ${e.code} ${e.message}');
+      debugPrint('Orchestrator callable error: ${e.code} ${e.message}');
       final fallback = await _fallbackToRagOrDirect(message, userId);
       return OrchestratorResult(text: fallback, suggestions: []);
     } catch (e) {
-      print('Orchestrator callable error: $e');
+      debugPrint('Orchestrator callable error: $e');
       final fallback = await _fallbackToRagOrDirect(message, userId);
       return OrchestratorResult(text: fallback, suggestions: []);
     }

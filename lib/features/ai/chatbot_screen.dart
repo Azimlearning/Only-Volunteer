@@ -122,7 +122,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
         reply = await _gemini.chat(trimmed);
       }
     } catch (e) {
-      print('Chatbot error: $e');
+      debugPrint('Chatbot error: $e');
       try {
         final uid = FirebaseAuth.instance.currentUser?.uid;
         if (uid != null) {
@@ -131,11 +131,11 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
           reply = await _gemini.chat(trimmed);
         }
       } catch (e2) {
-        print('RAG fallback error: $e2');
+        debugPrint('RAG fallback error: $e2');
         try {
           reply = await _gemini.chat(trimmed);
         } catch (e3) {
-          print('Client chat fallback error: $e3');
+          debugPrint('Client chat fallback error: $e3');
           reply = Config.chatbotFallbackMessage;
         }
       }

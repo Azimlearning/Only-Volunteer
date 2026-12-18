@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/aid_resource.dart';
 import '../models/alert.dart';
@@ -37,7 +38,7 @@ class SeedDataService {
         }
       } catch (e) {
         // If setting role fails, continue anyway - rules might allow it
-        print('Warning: Could not set developer role: $e');
+        debugPrint('Warning: Could not set developer role: $e');
       }
     }
     
