@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../models/feed_post.dart';
 import '../../models/feed_comment.dart';
 import '../../services/firestore_service.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 
 class FeedScreen extends StatelessWidget {
   const FeedScreen({super.key});
@@ -89,7 +90,10 @@ class _FeedPostCardState extends State<_FeedPostCard> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.favorite_border),
-                  onPressed: () => FirestoreService().incrementLikes(p.id),
+                  onPressed: () {
+                    if (Demo.blockWrite(context)) return;
+                    FirestoreService().incrementLikes(p.id);
+                  },
                 ),
                 Text('${p.likes}'),
                 const SizedBox(width: 16),
@@ -130,7 +134,8 @@ class _FeedPostCardState extends State<_FeedPostCard> {
   }
 
   void _reportPost(BuildContext context, String postId) {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (Demo.blockWrite(context)) return;
+    final uid = CurrentUser.uid;
     if (uid == null) return;
     final controller = TextEditingController();
     showDialog(
@@ -196,9 +201,10 @@ class _AddCommentRowState extends State<_AddCommentRow> {
   }
 
   Future<void> _send() async {
+    if (Demo.blockWrite(context)) return;
     final text = _controller.text.trim();
     if (text.isEmpty) return;
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sign in to comment')));
       return;
@@ -210,7 +216,7 @@ class _AddCommentRowState extends State<_AddCommentRow> {
         id: ref.id,
         postId: widget.postId,
         userId: uid,
-        userName: FirebaseAuth.instance.currentUser?.displayName ?? FirebaseAuth.instance.currentUser?.email,
+        userName: CurrentUser.displayName ?? CurrentUser.email,
         text: text,
         createdAt: DateTime.now(),
       );

@@ -20,6 +20,7 @@ import '../features/admin/developer_screen.dart';
 import '../features/admin/test_functions_screen.dart';
 import '../app/app_shell.dart';
 import '../providers/auth_provider.dart';
+import 'demo.dart';
 
 GoRouter createAppRouter(AuthNotifier authNotifier) {
   return GoRouter(
@@ -28,7 +29,7 @@ GoRouter createAppRouter(AuthNotifier authNotifier) {
     redirect: (BuildContext context, GoRouterState state) {
       // Wait for auth to restore from persistence before redirecting
       if (!authNotifier.authInitialized) return '/splash';
-      final isLoggedIn = authNotifier.currentUser != null;
+      final isLoggedIn = authNotifier.isLoggedIn;
       final isLoginRoute = state.matchedLocation == '/login';
       final isSplash = state.matchedLocation == '/splash';
       if (isSplash) return isLoggedIn ? '/home' : '/login';
@@ -68,8 +69,9 @@ GoRouter createAppRouter(AuthNotifier authNotifier) {
           GoRoute(path: '/alerts', builder: (_, __) => const AlertsScreen()),
           GoRoute(path: '/match', builder: (_, __) => const MatchScreen()),
           GoRoute(path: '/profile', builder: (_, __) => const ProfileScreen()),
-          GoRoute(path: '/developer', builder: (_, __) => const DeveloperScreen()),
-          GoRoute(path: '/test-functions', builder: (_, __) => const TestFunctionsScreen()),
+          // Developer-only screens are not part of the hosted demo.
+          GoRoute(path: '/developer', redirect: Demo.enabled ? (_, __) => '/home' : null, builder: (_, __) => const DeveloperScreen()),
+          GoRoute(path: '/test-functions', redirect: Demo.enabled ? (_, __) => '/home' : null, builder: (_, __) => const TestFunctionsScreen()),
         ],
       ),
     ],

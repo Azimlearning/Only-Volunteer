@@ -1,0 +1,215 @@
+{
+  "base": "http://127.0.0.1:5001/onlyvolunteer-e3066/us-central1",
+  "headers": {
+    "Authorization": "Bearer ${DEMO_TOKEN}"
+  },
+  "match": {
+    "POST /handleAIRequestHttp": "message",
+    "POST /getNextProfileQuestion": "data.conversationHistory.-1.content"
+  },
+  "messages": {
+    "repo": "https://github.com/Azimlearning/Only-Volunteer",
+    "readonly": "This is the hosted demo of OnlyVolunteer: AI answers are replayed from recordings of the real Gemini backend, so it cannot save anything. Clone the repo to run it with your own Firebase project.",
+    "notRecorded": "This hosted demo replays answers recorded from the real OnlyVolunteer AI, and that question was not one of them. Try one of the suggested questions."
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/handleAIRequestHttp",
+      "body": {
+        "userId": "demo-visitor",
+        "message": "Show me nearby aid opportunities",
+        "pageContext": "chat",
+        "autoExecute": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/handleAIRequestHttp",
+      "body": {
+        "userId": "demo-visitor",
+        "message": "Are there any active disaster alerts right now?",
+        "pageContext": "chat",
+        "autoExecute": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/handleAIRequestHttp",
+      "body": {
+        "userId": "demo-visitor",
+        "message": "What donation drives can I support?",
+        "pageContext": "chat",
+        "autoExecute": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/handleAIRequestHttp",
+      "body": {
+        "userId": "demo-visitor",
+        "message": "I need food aid in Kuala Lumpur",
+        "pageContext": "chat",
+        "autoExecute": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/handleAIRequestHttp",
+      "body": {
+        "userId": "demo-visitor",
+        "message": "Show my recent volunteering impact insights",
+        "pageContext": "chat",
+        "autoExecute": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/handleAIRequestHttp",
+      "body": {
+        "userId": "demo-visitor",
+        "message": "How do I earn an e-certificate?",
+        "pageContext": "chat",
+        "autoExecute": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/handleAIRequestHttp",
+      "body": {
+        "userId": "demo-visitor",
+        "message": "Who won the 2022 FIFA World Cup?",
+        "pageContext": "chat",
+        "autoExecute": false
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/generateAnalyticalInsight",
+      "body": {
+        "data": null
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/triggerNewsAlerts",
+      "query": {
+        "location": "Kuala Lumpur"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/getNextProfileQuestion",
+      "body": {
+        "data": {
+          "conversationHistory": []
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/getNextProfileQuestion",
+      "body": {
+        "data": {
+          "conversationHistory": [
+            {
+              "role": "model",
+              "content": "Hi there! Welcome to OnlyVolunteer. To help match you with the right opportunities, what kind of causes or issues are you most passionate about?"
+            },
+            {
+              "role": "user",
+              "content": "Disaster relief and education for children"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/getNextProfileQuestion",
+      "body": {
+        "data": {
+          "conversationHistory": [
+            {
+              "role": "model",
+              "content": "Hi there! Welcome to OnlyVolunteer. To help match you with the right opportunities, what kind of causes or issues are you most passionate about?"
+            },
+            {
+              "role": "user",
+              "content": "Disaster relief and education for children"
+            },
+            {
+              "role": "model",
+              "content": "That's wonderful\u2014disaster relief and education are both so impactful! What kinds of skills or talents do you feel you could bring to these causes, like teaching, hands-on help, or organizing?"
+            },
+            {
+              "role": "user",
+              "content": "First aid, teaching and logistics"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/getNextProfileQuestion",
+      "body": {
+        "data": {
+          "conversationHistory": [
+            {
+              "role": "model",
+              "content": "Hi there! Welcome to OnlyVolunteer. To help match you with the right opportunities, what kind of causes or issues are you most passionate about?"
+            },
+            {
+              "role": "user",
+              "content": "Disaster relief and education for children"
+            },
+            {
+              "role": "model",
+              "content": "That's wonderful\u2014disaster relief and education are both so impactful! What kinds of skills or talents do you feel you could bring to these causes, like teaching, hands-on help, or organizing?"
+            },
+            {
+              "role": "user",
+              "content": "First aid, teaching and logistics"
+            },
+            {
+              "role": "model",
+              "content": "Got it\u2014first aid, teaching, and logistics are such valuable skills! Where are you located, or what region are you hoping to volunteer in?"
+            },
+            {
+              "role": "user",
+              "content": "Kuala Lumpur, on weekends for about 4 hours"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/runMatchAssessment",
+      "body": {
+        "data": {
+          "userId": "demo-visitor",
+          "answers": {
+            "skills": [
+              "First aid",
+              "Teaching",
+              "Logistics"
+            ],
+            "interests": [
+              "First aid",
+              "Teaching",
+              "Logistics"
+            ],
+            "availability": "Weekends for about 4 hours",
+            "location": "Kuala Lumpur",
+            "causes": [
+              "Disaster relief",
+              "Education for children"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

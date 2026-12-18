@@ -1,0 +1,110 @@
+{
+  "_meta": {
+    "match": {
+      "POST /handleAIRequestHttp": "message",
+      "POST /getNextProfileQuestion": "data.conversationHistory.-1.content"
+    },
+    "messages": {
+      "repo": "https://github.com/Azimlearning/Only-Volunteer",
+      "readonly": "This is the hosted demo of OnlyVolunteer: AI answers are replayed from recordings of the real Gemini backend, so it cannot save anything. Clone the repo to run it with your own Firebase project.",
+      "notRecorded": "This hosted demo replays answers recorded from the real OnlyVolunteer AI, and that question was not one of them. Try one of the suggested questions."
+    }
+  },
+  "routes": {
+    "POST /handleAIRequestHttp#d7344e757e0a": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-handleairequesthttp-85d140f977.txt",
+      "binary": false,
+      "match": "Are there any active disaster alerts right now?"
+    },
+    "POST /handleAIRequestHttp#4517d3028f46": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-handleairequesthttp-f45c0dd4ad.txt",
+      "binary": false,
+      "match": "What donation drives can I support?"
+    },
+    "POST /handleAIRequestHttp#f3a4abf4870d": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-handleairequesthttp-3828276e91.txt",
+      "binary": false,
+      "match": "I need food aid in Kuala Lumpur"
+    },
+    "POST /handleAIRequestHttp#29ec889b3dfa": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-handleairequesthttp-36d9af65b2.txt",
+      "binary": false,
+      "match": "How do I earn an e-certificate?"
+    },
+    "POST /handleAIRequestHttp#f755b669cd1d": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-handleairequesthttp-c214b77e9f.txt",
+      "binary": false,
+      "match": "Who won the 2022 FIFA World Cup?"
+    },
+    "POST /handleAIRequestHttp#153e7c14033f": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-handleairequesthttp-f08480f2d3.txt",
+      "binary": false,
+      "match": "Show my recent volunteering impact insights"
+    },
+    "POST /generateAnalyticalInsight#5d77312e307f": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-generateanalyticalinsight-9153c2018a.txt",
+      "binary": false
+    },
+    "POST /getNextProfileQuestion#0a79dc5e13a7": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-getnextprofilequestion-5aec7f8d30.txt",
+      "binary": false,
+      "match": null
+    },
+    "POST /handleAIRequestHttp#42c5ca0911e8": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-handleairequesthttp-0f79c628df.txt",
+      "binary": false,
+      "match": "Show me nearby aid opportunities"
+    },
+    "POST /getNextProfileQuestion#4436fe17eb04": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-getnextprofilequestion-bfd7b5c58d.txt",
+      "binary": false,
+      "match": "Disaster relief and education for children"
+    },
+    "POST /triggerNewsAlerts?location=Kuala Lumpur": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-triggernewsalerts-location-kuala-lumpur-121860156c.txt",
+      "binary": false
+    },
+    "POST /getNextProfileQuestion#e28c096e34de": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-getnextprofilequestion-66cdc9a39b.txt",
+      "binary": false,
+      "match": "First aid, teaching and logistics"
+    },
+    "POST /getNextProfileQuestion#fd672930b760": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-getnextprofilequestion-b917b3ca1e.txt",
+      "binary": false,
+      "match": "Kuala Lumpur, on weekends for about 4 hours"
+    },
+    "POST /runMatchAssessment#ff5281c58a0c": {
+      "status": 200,
+      "type": "application/json",
+      "file": "r/post-runmatchassessment-eb034c8bf8.txt",
+      "binary": false
+    }
+  }
+}

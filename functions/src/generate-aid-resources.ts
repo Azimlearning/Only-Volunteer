@@ -1,5 +1,6 @@
 import * as functions from 'firebase-functions';
 import * as admin from 'firebase-admin';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { GEMINI_MODEL, getGeminiApiKey } from './gemini-config';
 import { getAidGeneratorPrompt } from './prompts/aid-generator-prompts';
@@ -57,8 +58,8 @@ export async function runAidResourceGeneration(
 
     // Write new resources — format matches AidResource.fromFirestore
     let created = 0;
-    const now = admin.firestore.FieldValue.serverTimestamp();
-    const expiresAt = admin.firestore.Timestamp.fromDate(
+    const now = FieldValue.serverTimestamp();
+    const expiresAt = Timestamp.fromDate(
       new Date(Date.now() + 7 * 24 * 3600000) // 7 days
     );
 

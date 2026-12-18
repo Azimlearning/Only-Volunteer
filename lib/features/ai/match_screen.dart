@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import '../../providers/auth_provider.dart';
 import '../../core/theme.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 
 class MatchScreen extends StatefulWidget {
   const MatchScreen({super.key});
@@ -68,7 +69,7 @@ class _MatchScreenState extends State<MatchScreen> {
   }
 
   Future<void> _checkAuthAndStart() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       setState(() => _error = 'Sign in to get matched');
       return;
@@ -78,10 +79,10 @@ class _MatchScreenState extends State<MatchScreen> {
   }
 
   Future<void> _fetchNextQuestion() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     if (uid == null) return;
     try {
-      final callable = FirebaseFunctions.instanceFor(region: 'us-central1').httpsCallable('getNextProfileQuestion');
+      final callable = Demo.callable('getNextProfileQuestion');
       final history = _conversation.map((e) => {
         'role': e.key ? 'user' : 'model',
         'content': e.value,
@@ -110,7 +111,7 @@ class _MatchScreenState extends State<MatchScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = e.toString().replaceFirst(RegExp(r'^Exception: '), '');
+          _error = _errorText(e);
           _loading = false;
           _currentQuestion = 'What skills or interests could you volunteer with?';
         });
@@ -124,7 +125,7 @@ class _MatchScreenState extends State<MatchScreen> {
     try {
       final auth = Provider.of<AuthNotifier>(context, listen: false);
       final savedLocation = auth.appUser?.location;
-      final callable = FirebaseFunctions.instanceFor(region: 'us-central1').httpsCallable('runMatchAssessment');
+      final callable = Demo.callable('runMatchAssessment');
       final answers = {
         'skills': profile['skills'] is List ? profile['skills'] : [],
         'interests': profile['skills'] is List ? profile['skills'] : [],
@@ -152,11 +153,27 @@ class _MatchScreenState extends State<MatchScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = e.toString().replaceFirst(RegExp(r'^Exception: '), '');
+          _error = _errorText(e);
           _loading = false;
         });
       }
     }
+  }
+
+  String _errorText(Object e) {
+    if (Demo.enabled) {
+      // Demo build: show the replay's own message (e.g. "not recorded"), never a raw exception.
+      final message = e is FirebaseFunctionsException ? e.message : null;
+      return (message != null && message.contains(' ')) ? message : Demo.notRecordedMessage;
+    }
+    return e.toString().replaceFirst(RegExp(r'^Exception: '), '');
+  }
+
+  /// Demo build: the recorded answer to the current question (answer n replies to question n), or null.
+  String? get _demoAnswer {
+    if (!Demo.enabled) return null;
+    final n = _conversation.where((e) => e.key).length;
+    return n < Demo.matchAnswers.length ? Demo.matchAnswers[n] : null;
   }
 
   Future<void> _sendAnswer() async {
@@ -209,7 +226,9 @@ class _MatchScreenState extends State<MatchScreen> {
             children: [
               Text(_error!, style: const TextStyle(color: Colors.red), textAlign: TextAlign.center),
               const SizedBox(height: 16),
-              FilledButton(onPressed: () => context.go('/login'), child: const Text('Sign in')),
+              Demo.enabled
+                  ? FilledButton(onPressed: _startOver, child: const Text('Try again'))
+                  : FilledButton(onPressed: () => context.go('/login'), child: const Text('Sign in')),
             ],
           ),
         ),
@@ -403,6 +422,30 @@ class _MatchScreenState extends State<MatchScreen> {
                           child: Text(_currentQuestion!, style: const TextStyle(height: 1.4)),
                         ),
                       ),
+                    ),
+                  ),
+                if (_demoAnswer != null && _currentQuestion != null && !_loading)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        ActionChip(
+                          avatar: const Icon(Icons.reply_rounded, size: 18, color: figmaOrange),
+                          label: Text('Suggested answer: $_demoAnswer'),
+                          onPressed: () {
+                            _messageController.text = _demoAnswer!;
+                            _sendAnswer();
+                          },
+                          backgroundColor: figmaOrange.withValues(alpha: 0.08),
+                          side: BorderSide(color: figmaOrange.withValues(alpha: 0.5)),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'This demo replays one recorded conversation, so tap the suggested answer.',
+                          style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                        ),
+                      ],
                     ),
                   ),
                 if (_loading)

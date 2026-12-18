@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,6 +7,8 @@ import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/firestore_service.dart';
 import '../../core/theme.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 
 class CreateDriveScreen extends StatefulWidget {
   const CreateDriveScreen({super.key});
@@ -83,11 +84,12 @@ class _CreateDriveScreenState extends State<CreateDriveScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a title')));
       return;
     }
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sign in to create a drive')));
       return;
     }
+    if (Demo.blockWrite(context)) return;
     setState(() => _saving = true);
     try {
       final goal = double.tryParse(_goalController.text.trim());
@@ -97,7 +99,7 @@ class _CreateDriveScreenState extends State<CreateDriveScreen> {
         title: title,
         description: _descController.text.trim().isEmpty ? null : _descController.text.trim(),
         ngoId: uid,
-        ngoName: FirebaseAuth.instance.currentUser?.displayName ?? FirebaseAuth.instance.currentUser?.email,
+        ngoName: CurrentUser.displayName ?? CurrentUser.email,
         goalAmount: goal,
         raisedAmount: 0,
         location: _locationController.text.trim().isEmpty ? null : _locationController.text.trim(),

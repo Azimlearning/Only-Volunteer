@@ -1,8 +1,8 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import '../core/demo.dart';
 
-const String _generateUrl =
-    'https://us-central1-onlyvolunteer-e3066.cloudfunctions.net/generateAidResources';
+String get _generateUrl => '${Demo.functionsBase}/generateAidResources';
 
 class AidGenerationResult {
   final bool ok;
@@ -39,6 +39,11 @@ class AidGenerationService {
       if (lat != null) params['lat'] = lat.toStringAsFixed(6);
       if (lng != null) params['lng'] = lng.toStringAsFixed(6);
       if (location != null && location.isNotEmpty) params['location'] = location;
+      // Demo build: the recorded answer was made for exactly this query.
+      if (Demo.enabled) {
+        params.clear();
+        params['location'] = Demo.visitorLocation;
+      }
 
       final uri = Uri.parse(_generateUrl).replace(queryParameters: params.isEmpty ? null : params);
 

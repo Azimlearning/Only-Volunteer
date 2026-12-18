@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/analytics_data_service.dart';
 import '../../services/firestore_service.dart';
 import '../../core/theme.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 import 'analytics_data.dart';
 
 class AnalyticsScreen extends StatefulWidget {
@@ -67,7 +68,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthNotifier>();
     final role = auth.appUser?.role ?? UserRole.volunteer;
-    final uid = auth.currentUser?.uid;
+    final uid = CurrentUser.uid;
 
     if (uid == null || uid.isEmpty) {
       return const Center(child: Text('Please sign in to view analytics.'));
@@ -166,7 +167,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Future<void> _loadAIInsights() async {
     setState(() => _loadingInsights = true);
     try {
-      final callable = FirebaseFunctions.instance.httpsCallable('generateAnalyticalInsight');
+      final callable = Demo.callable('generateAnalyticalInsight');
       final result = await callable.call().timeout(
         const Duration(seconds: 60),
         onTimeout: () => throw Exception('Request timed out'),

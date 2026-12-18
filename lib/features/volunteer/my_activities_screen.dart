@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import '../../models/attendance.dart';
 import '../../models/donation.dart';
@@ -7,13 +6,14 @@ import '../../services/firestore_service.dart';
 import '../../core/theme.dart';
 import '../analytics/analytics_screen.dart';
 import '../opportunities/my_requests_screen.dart';
+import '../../core/current_user.dart';
 
 class MyActivitiesScreen extends StatelessWidget {
   const MyActivitiesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       return const Center(child: Text('Sign in to see your activities'));
     }

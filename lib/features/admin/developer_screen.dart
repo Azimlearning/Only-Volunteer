@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../../services/seed_data_service.dart';
 import '../../core/theme.dart';
+import '../../core/current_user.dart';
 
 class DeveloperScreen extends StatefulWidget {
   const DeveloperScreen({super.key});
@@ -19,7 +19,7 @@ class _DeveloperScreenState extends State<DeveloperScreen> {
   Future<void> _populate() async {
     setState(() { _loading = true; _message = null; });
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
+      final uid = CurrentUser.uid;
       final count = await _seed.seedAll(systemUserId: uid);
       if (mounted) {
         setState(() {
@@ -167,7 +167,7 @@ class _DeveloperScreenState extends State<DeveloperScreen> {
                           color: figmaOrange,
                           loading: _loading,
                           onSeed: () => _seedSection('Aid Finder', () async {
-                            final uid = FirebaseAuth.instance.currentUser?.uid;
+                            final uid = CurrentUser.uid;
                             return await _seed.seedAidResources(uid);
                           }),
                         ),
@@ -179,7 +179,7 @@ class _DeveloperScreenState extends State<DeveloperScreen> {
                           color: figmaPurple,
                           loading: _loading,
                           onSeed: () => _seedSection('Donation Drives', () async {
-                            final uid = FirebaseAuth.instance.currentUser?.uid;
+                            final uid = CurrentUser.uid;
                             return await _seed.seedDonationDrives(uid);
                           }),
                         ),
@@ -191,7 +191,7 @@ class _DeveloperScreenState extends State<DeveloperScreen> {
                           color: figmaOrange,
                           loading: _loading,
                           onSeed: () => _seedSection('Opportunity', () async {
-                            final uid = FirebaseAuth.instance.currentUser?.uid;
+                            final uid = CurrentUser.uid;
                             final a = await _seed.seedVolunteerOpportunities(uid);
                             final b = await _seed.seedMicroDonations(uid);
                             return a + b;
@@ -212,7 +212,7 @@ class _DeveloperScreenState extends State<DeveloperScreen> {
                           color: figmaOrange,
                           loading: _loading,
                           onSeed: () => _seedSection('My Activities', () async {
-                            final uid = FirebaseAuth.instance.currentUser?.uid;
+                            final uid = CurrentUser.uid;
                             final a = await _seed.seedAttendances(uid);
                             final b = await _seed.seedDonations(uid);
                             return a + b;
@@ -226,7 +226,7 @@ class _DeveloperScreenState extends State<DeveloperScreen> {
                           color: figmaPurple,
                           loading: _loading,
                           onSeed: () => _seedSection('My Request', () async {
-                            final uid = FirebaseAuth.instance.currentUser?.uid;
+                            final uid = CurrentUser.uid;
                             return await _seed.seedMicroDonations(uid);
                           }),
                         ),
@@ -237,7 +237,7 @@ class _DeveloperScreenState extends State<DeveloperScreen> {
                           description: 'User, org, and admin analytics data',
                           color: figmaOrange,
                           loading: _loading,
-                          onSeed: () => _seedSection('Analytics', () => _seed.seedAnalyticsForAllSides(FirebaseAuth.instance.currentUser?.uid)),
+                          onSeed: () => _seedSection('Analytics', () => _seed.seedAnalyticsForAllSides(CurrentUser.uid)),
                         ),
                         const SizedBox(height: 20),
                         const Divider(),

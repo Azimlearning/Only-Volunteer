@@ -1,5 +1,6 @@
 import * as functions from 'firebase-functions';
 import * as admin from 'firebase-admin';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { GEMINI_MODEL, getGeminiApiKey, isGeminiConfigured } from './gemini-config';
 import { buildMatchExplanationPrompt, WEIGHTED_MATCH_EXPLANATION_SYSTEM } from './prompts/match-me';
@@ -156,7 +157,7 @@ export async function runMatchAssessmentCore(
 ): Promise<RunMatchAssessmentOutput> {
   const profile = normalizeAnswers(answers);
 
-  const now = admin.firestore.Timestamp.now();
+  const now = Timestamp.now();
   let snap = await db.collection('volunteer_listings').where('startTime', '>', now).limit(80).get();
   if (snap.empty) snap = await db.collection('volunteer_listings').limit(80).get();
 
@@ -208,11 +209,11 @@ export async function runMatchAssessmentCore(
     const userRef = db.collection('users').doc(userId);
     await userRef.set(
       {
-        skills: profile.skills.length ? profile.skills : admin.firestore.FieldValue.delete(),
-        interests: profile.interests.length ? profile.interests : admin.firestore.FieldValue.delete(),
-        availability: profile.availability || admin.firestore.FieldValue.delete(),
-        location: profile.location || admin.firestore.FieldValue.delete(),
-        causes: (profile.causes?.length ?? 0) > 0 ? profile.causes : admin.firestore.FieldValue.delete(),
+        skills: profile.skills.length ? profile.skills : FieldValue.delete(),
+        interests: profile.interests.length ? profile.interests : FieldValue.delete(),
+        availability: profile.availability || FieldValue.delete(),
+        location: profile.location || FieldValue.delete(),
+        causes: (profile.causes?.length ?? 0) > 0 ? profile.causes : FieldValue.delete(),
       },
       { merge: true }
     );

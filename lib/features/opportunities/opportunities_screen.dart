@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +11,8 @@ import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/firestore_service.dart';
 import '../../core/theme.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 
 enum _FilterMode { all, volunteering, donations }
 
@@ -356,12 +357,13 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
   }
 
   Future<void> _applyListing(VolunteerListing listing) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sign in to apply')));
       return;
     }
     try {
+      if (Demo.blockWrite(context)) return;
       await _firestore.applyToListing(listing.id, uid);
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Application submitted')));
     } catch (e) {
@@ -370,7 +372,8 @@ class _OpportunitiesScreenState extends State<OpportunitiesScreen> {
   }
 
   Future<void> _fulfillRequest(MicroDonationRequest req) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (Demo.blockWrite(context)) return;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sign in to fulfill')));
       return;
@@ -1416,12 +1419,13 @@ class _AddMicroDonationSheetState extends State<_AddMicroDonationSheet> {
   }
 
   Future<void> _submit() async {
+    if (Demo.blockWrite(context)) return;
     final title = _titleController.text.trim();
     if (title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter a title')));
       return;
     }
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sign in to post')));
       return;
@@ -1441,7 +1445,7 @@ class _AddMicroDonationSheetState extends State<_AddMicroDonationSheet> {
         description: _descController.text.trim().isEmpty ? null : _descController.text.trim(),
         category: _category,
         requesterId: uid,
-        requesterName: FirebaseAuth.instance.currentUser?.displayName ?? FirebaseAuth.instance.currentUser?.email,
+        requesterName: CurrentUser.displayName ?? CurrentUser.email,
         itemNeeded: _itemController.text.trim().isEmpty ? null : _itemController.text.trim(),
         location: _locationController.text.trim().isEmpty ? null : _locationController.text.trim(),
         contactEmail: contactEmail,

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import '../../models/micro_donation_request.dart';
 import '../../services/firestore_service.dart';
 import '../../core/theme.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 
 class MyRequestsScreen extends StatefulWidget {
   const MyRequestsScreen({super.key});
@@ -24,7 +25,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
   }
 
   Future<void> _load() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       setState(() => _loading = false);
       return;
@@ -36,7 +37,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.go('/request-support'),
@@ -273,6 +274,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                             accountName: r.accountName,
                             accountNumber: r.accountNumber,
                           );
+                          if (Demo.blockWrite(ctx)) return;
                           await _firestore.updateMicroDonationRequest(updated);
                           if (ctx.mounted) Navigator.pop(ctx);
                           if (mounted) _load();
@@ -307,6 +309,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                         );
                         if (confirm == true && ctx.mounted) {
                           Navigator.pop(ctx);
+                          if (Demo.blockWrite(context)) return;
                           await _firestore.deleteMicroDonationRequest(r.id);
                           if (mounted) _load();
                         }
@@ -412,6 +415,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
                   accountName: r.accountName,
                   accountNumber: r.accountNumber,
                 );
+                if (Demo.blockWrite(ctx2)) return;
                 await _firestore.updateMicroDonationRequest(updated);
                 if (ctx2.mounted) Navigator.pop(ctx2);
                 if (mounted) _load();

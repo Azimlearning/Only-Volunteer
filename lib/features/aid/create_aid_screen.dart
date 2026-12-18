@@ -7,6 +7,7 @@ import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/firestore_service.dart';
 import '../../core/theme.dart';
+import '../../core/demo.dart';
 
 /// Categories aligned with Aid Finder (single "Clothing").
 const List<String> _aidCategories = [
@@ -62,6 +63,7 @@ class _CreateAidScreenState extends State<CreateAidScreen> {
       return;
     }
 
+    if (Demo.blockWrite(context)) return;
     setState(() => _saving = true);
     try {
       final docRef = FirebaseFirestore.instance.collection('aid_resources').doc();

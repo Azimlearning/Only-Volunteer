@@ -1,4 +1,5 @@
 import * as admin from 'firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
 
 const COLLECTION = 'chat_sessions';
 const MESSAGES_SUB = 'messages';
@@ -41,6 +42,6 @@ export async function appendMessage(
   await ref.set({
     role,
     content,
-    timestamp: admin.firestore.FieldValue.serverTimestamp(),
+    timestamp: FieldValue.serverTimestamp(),
   });
 }

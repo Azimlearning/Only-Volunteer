@@ -1,17 +1,43 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../services/auth_service.dart';
 import '../core/theme.dart';
+import '../core/demo.dart';
+import '../core/tour_bridge.dart';
+
+/// Hosted demo only: names a navigation control for the onboarding tour (demo/onboarding/onboarding.js).
+/// The Flutter web engine writes the identifier to the DOM as `flt-semantics-identifier="tour-<name>"`.
+/// Outside the demo build the control is returned unchanged.
+Widget _tourTarget(String name, Widget child) {
+  if (!Demo.enabled) return child;
+  return TourAnchor(name: name, child: child);
+}
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.child});
 
   final Widget child;
 
+  /// Hosted demo only: keeps Flutter web's semantics DOM on, so the onboarding tour can find the nav controls.
+  static SemanticsHandle? _demoSemantics;
+  static bool _demoSemanticsScheduled = false;
+
+  static void _ensureDemoSemantics() {
+    if (!Demo.enabled || _demoSemanticsScheduled) return;
+    _demoSemanticsScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _demoSemantics ??= SemanticsBinding.instance.ensureSemantics();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    _ensureDemoSemantics();
+    // Hosted demo on a phone: the nav row does not fit, so show a menu button that opens the drawer instead.
+    final narrow = Demo.enabled && MediaQuery.sizeOf(context).width < 900;
     // Unified static header for ALL pages
     return Scaffold(
       body: Column(
@@ -33,8 +59,8 @@ class AppShell extends StatelessWidget {
                       children: [
                         Image.asset(
                           'assets/onlyvolunteer_logo.png',
-                          width: 96,
-                          height: 96,
+                          width: narrow ? 56 : 96,
+                          height: narrow ? 56 : 96,
                           errorBuilder: (context, error, stackTrace) => Container(
                             width: 96,
                             height: 96,
@@ -49,50 +75,87 @@ class AppShell extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
+                  if (narrow)
+                    _tourTarget(
+                      'menu',
+                      Builder(
+                        builder: (ctx) => IconButton(
+                          tooltip: 'Menu',
+                          icon: const Icon(Icons.menu, color: Colors.white),
+                          onPressed: () => Scaffold.of(ctx).openDrawer(),
+                        ),
+                      ),
+                    ),
                   // Navigation links - Core pages visible
-                  TextButton(
-                    onPressed: () => context.go('/home'),
-                    child: const Text('Home', style: TextStyle(color: Colors.white, fontSize: 14)),
+                  if (!narrow) ...[
+                  _tourTarget(
+                    'home',
+                    TextButton(
+                      onPressed: () => context.go('/home'),
+                      child: const Text('Home', style: TextStyle(color: Colors.white, fontSize: 14)),
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  TextButton(
-                    onPressed: () => context.go('/finder'),
-                    child: const Text('Aid Finder', style: TextStyle(color: Colors.white, fontSize: 14)),
+                  _tourTarget(
+                    'finder',
+                    TextButton(
+                      onPressed: () => context.go('/finder'),
+                      child: const Text('Aid Finder', style: TextStyle(color: Colors.white, fontSize: 14)),
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  TextButton(
-                    onPressed: () => context.go('/drives'),
-                    child: const Text('Donation Drives', style: TextStyle(color: Colors.white, fontSize: 14)),
+                  _tourTarget(
+                    'drives',
+                    TextButton(
+                      onPressed: () => context.go('/drives'),
+                      child: const Text('Donation Drives', style: TextStyle(color: Colors.white, fontSize: 14)),
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  TextButton(
-                    onPressed: () => context.go('/opportunities'),
-                    child: const Text('Opportunities', style: TextStyle(color: Colors.white, fontSize: 14)),
+                  _tourTarget(
+                    'opportunities',
+                    TextButton(
+                      onPressed: () => context.go('/opportunities'),
+                      child: const Text('Opportunities', style: TextStyle(color: Colors.white, fontSize: 14)),
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  TextButton(
-                    onPressed: () => context.go('/match'),
-                    child: const Text('Match Me', style: TextStyle(color: Colors.white, fontSize: 14)),
+                  _tourTarget(
+                    'match',
+                    TextButton(
+                      onPressed: () => context.go('/match'),
+                      child: const Text('Match Me', style: TextStyle(color: Colors.white, fontSize: 14)),
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  TextButton(
-                    onPressed: () => context.go('/chatbot'),
-                    child: const Text('AI Chatbot', style: TextStyle(color: Colors.white, fontSize: 14)),
+                  _tourTarget(
+                    'chatbot',
+                    TextButton(
+                      onPressed: () => context.go('/chatbot'),
+                      child: const Text('AI Chatbot', style: TextStyle(color: Colors.white, fontSize: 14)),
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  TextButton(
-                    onPressed: () => context.go('/alerts'),
-                    child: const Text('Alerts', style: TextStyle(color: Colors.white, fontSize: 14)),
+                  _tourTarget(
+                    'alerts',
+                    TextButton(
+                      onPressed: () => context.go('/alerts'),
+                      child: const Text('Alerts', style: TextStyle(color: Colors.white, fontSize: 14)),
+                    ),
                   ),
+                  ],
                   const SizedBox(width: 12),
                   // Profile icon - clickable
-                  InkWell(
-                    onTap: () => context.go('/profile'),
-                    borderRadius: BorderRadius.circular(20),
-                    child: CircleAvatar(
-                      radius: 18,
-                      backgroundColor: Colors.grey[700],
-                      child: Icon(Icons.person, color: Colors.grey[300], size: 20),
+                  _tourTarget(
+                    'profile',
+                    InkWell(
+                      onTap: () => context.go('/profile'),
+                      borderRadius: BorderRadius.circular(20),
+                      child: CircleAvatar(
+                        radius: 18,
+                        backgroundColor: Colors.grey[700],
+                        child: Icon(Icons.person, color: Colors.grey[300], size: 20),
+                      ),
                     ),
                   ),
                 ],
@@ -141,12 +204,16 @@ class AppShell extends StatelessWidget {
                 ],
               ),
             ),
-            ListTile(leading: const Icon(Icons.home), title: const Text('Home'), onTap: () => context.go('/home')),
-            ListTile(leading: const Icon(Icons.search), title: const Text('Aid Finder'), onTap: () => context.go('/finder')),
-            ListTile(leading: const Icon(Icons.volunteer_activism), title: const Text('Donation Drives'), onTap: () => context.go('/drives')),
-            ListTile(leading: const Icon(Icons.work), title: const Text('Opportunities'), onTap: () => context.go('/opportunities')),
-            ListTile(leading: const Icon(Icons.auto_awesome), title: const Text('Match Me'), onTap: () => context.go('/match')),
-            ListTile(leading: const Icon(Icons.notifications_active), title: const Text('Alerts'), onTap: () => context.go('/alerts')),
+            _tourTarget('home', ListTile(leading: const Icon(Icons.home), title: const Text('Home'), onTap: () => context.go('/home'))),
+            _tourTarget('finder', ListTile(leading: const Icon(Icons.search), title: const Text('Aid Finder'), onTap: () => context.go('/finder'))),
+            _tourTarget('drives', ListTile(leading: const Icon(Icons.volunteer_activism), title: const Text('Donation Drives'), onTap: () => context.go('/drives'))),
+            _tourTarget('opportunities', ListTile(leading: const Icon(Icons.work), title: const Text('Opportunities'), onTap: () => context.go('/opportunities'))),
+            _tourTarget('match', ListTile(leading: const Icon(Icons.auto_awesome), title: const Text('Match Me'), onTap: () => context.go('/match'))),
+            _tourTarget('alerts', ListTile(leading: const Icon(Icons.notifications_active), title: const Text('Alerts'), onTap: () => context.go('/alerts'))),
+            if (Demo.enabled) ...[
+              ListTile(leading: const Icon(Icons.smart_toy), title: const Text('AI Chatbot'), onTap: () => context.go('/chatbot')),
+              ListTile(leading: const Icon(Icons.person), title: const Text('Profile & Analytics'), onTap: () => context.go('/profile')),
+            ],
             const Divider(),
             ListTile(
               leading: const Icon(Icons.logout),

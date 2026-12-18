@@ -10,6 +10,7 @@ import '../models/attendance.dart';
 import '../models/e_certificate.dart';
 import '../models/donation.dart';
 import 'firestore_service.dart';
+import '../core/demo.dart';
 
 /// Seeds the database with test data for development/demo.
 class SeedDataService {
@@ -20,6 +21,7 @@ class SeedDataService {
   final FirestoreService _firestore = FirestoreService();
 
   Future<int> seedAll({String? systemUserId}) async {
+    Demo.guardWrite();
     // Ensure user has developer role for seed operations
     if (systemUserId != null) {
       try {
@@ -56,6 +58,7 @@ class SeedDataService {
   }
 
   Future<void> clearAllSeedData() async {
+    Demo.guardWrite();
     // Clear all collections that are seeded for core pages
     final collections = [
       'donation_drives',
@@ -80,6 +83,7 @@ class SeedDataService {
   }
 
   Future<int> seedDonationDrives(String? ngoId) async {
+    Demo.guardWrite();
     // Official Campaigns - 7 drives across 4 campaign categories (no images)
     final drives = [
       // Disaster Relief
@@ -244,6 +248,7 @@ class SeedDataService {
   }
 
   Future<int> seedVolunteerOpportunities(String? orgId) async {
+    Demo.guardWrite();
     final now = DateTime.now();
     // Community Opportunities - Mix of Volunteering Opportunities (Give Time) and Volunteering Donations (Give Items)
     final opportunities = [
@@ -398,6 +403,7 @@ class SeedDataService {
   }
 
   Future<int> seedAidResources(String? ownerId) async {
+    Demo.guardWrite();
     // Static Aid Resources - Directory of existing resources (Aid Centers)
     final resources = [
       // Food Sources
@@ -555,6 +561,7 @@ class SeedDataService {
   }
 
   Future<int> seedAlerts(String? _) async {
+    Demo.guardWrite();
     final alerts = [
       {'title': 'Flood alert: Pahang river levels rising', 'body': 'Residents in low-lying areas of Kuantan and Pekan are advised to evacuate. Relief centers open at Dewan Seri Pahang.', 'type': 'flood', 'region': 'Pahang'},
       {'title': 'SOS: Family trapped in flood - need rescue', 'body': 'Kampung Sungai Lembing. Contact: 012-XXX XXXX. Urgent assistance required.', 'type': 'sos', 'region': 'Pahang'},
@@ -579,6 +586,7 @@ class SeedDataService {
   }
 
   Future<int> seedFeedPosts(String? authorId) async {
+    Demo.guardWrite();
     final authorIdToUse = authorId ?? 'seed_user_1';
     final posts = [
       'Just completed my first volunteer shift at the soup kitchen. Highly recommend!',
@@ -605,6 +613,7 @@ class SeedDataService {
   }
 
   Future<int> seedMicroDonations(String? userId) async {
+    Demo.guardWrite();
     final requesterId = userId ?? 'seed_user_1';
     final now = DateTime.now();
     final requests = [
@@ -697,6 +706,7 @@ class SeedDataService {
   }
 
   Future<int> seedAttendances(String? userId) async {
+    Demo.guardWrite();
     final userIdToUse = userId ?? 'seed_user_1';
     final now = DateTime.now();
     
@@ -746,6 +756,7 @@ class SeedDataService {
   }
 
   Future<int> seedECertificates(String? userId) async {
+    Demo.guardWrite();
     final userIdToUse = userId ?? 'seed_user_1';
     final now = DateTime.now();
     
@@ -793,6 +804,7 @@ class SeedDataService {
   }
 
   Future<int> seedDonations(String? userId) async {
+    Demo.guardWrite();
     final userIdToUse = userId ?? 'seed_user_1';
     final now = DateTime.now();
     
@@ -838,6 +850,7 @@ class SeedDataService {
 
   /// Seeds data so analytics show non-zero for user, org, and admin views.
   Future<int> seedAnalyticsForAllSides(String? systemUserId) async {
+    Demo.guardWrite();
     var count = 0;
     // Create demo org user so admin and org views have data
     final demoOrgRef = _db.collection('users').doc();

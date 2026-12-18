@@ -1,4 +1,5 @@
 import * as admin from 'firebase-admin';
+import { FieldValue } from 'firebase-admin/firestore';
 
 const db = admin.firestore();
 
@@ -45,7 +46,7 @@ export async function checkChatLimit(userId: string): Promise<LimitResult> {
       minuteCount: currentMinCount,
       hourWindow: hourWindow,
       hourCount: currentHourCount,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
     return { allowed: true };
   } catch (e) {
@@ -81,7 +82,7 @@ export async function checkToolLimit(userId: string): Promise<LimitResult> {
       minuteCount: minCount,
       hourWindow: hourWindow,
       hourCount: hourCount,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
     }, { merge: true });
     return { allowed: true };
   } catch (e) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
+import '../../core/demo.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  LANDING PAGE — REDESIGNED (see landing_page_improvements.md & card_ui_recommendations.md)
@@ -189,6 +190,80 @@ class HomeScreen extends StatelessWidget {
 class _HeroSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    // Hosted demo on a phone: stack the copy above the tiles instead of squeezing them side by side.
+    final narrow = Demo.enabled && MediaQuery.sizeOf(context).width < 700;
+    final buttons = <Widget>[
+      SizedBox(
+        height: 52,
+        child: FilledButton(
+          onPressed: () => context.go('/opportunities'),
+          style: FilledButton.styleFrom(
+            backgroundColor: _T.primary,
+            padding: const EdgeInsets.symmetric(horizontal: _T.s24),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(_T.rMd),
+            ),
+          ),
+          child: const Row(
+            children: [
+              Text('Get Started', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              SizedBox(width: _T.s8),
+              Icon(Icons.arrow_forward_rounded, size: 18),
+            ],
+          ),
+        ),
+      ),
+      SizedBox(
+        height: 52,
+        child: OutlinedButton(
+          onPressed: () => context.go('/opportunities'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: _T.text1,
+            side: const BorderSide(color: _T.borderLight, width: 1.5),
+            padding: const EdgeInsets.symmetric(horizontal: _T.s24),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(_T.rMd),
+            ),
+          ),
+          child: const Text('Learn More', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        ),
+      ),
+    ];
+    final copy = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text(
+          'Turn every act\ninto a quest.',
+          style: TextStyle(
+            fontSize: 42,
+            fontWeight: FontWeight.w900,
+            color: _T.text1,
+            height: 1.15,
+            letterSpacing: -1.5,
+          ),
+        ),
+        const SizedBox(height: _T.s20),
+        const Text(
+          'Be the hero your community needs.',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w500,
+            color: _T.primary,
+            height: 1.3,
+          ),
+        ),
+        const SizedBox(height: _T.s16),
+        const Text(
+          'OnlyVolunteer bridges resource abundance and immediate\nneed. Find opportunities, donate, or get support.',
+          style: TextStyle(fontSize: 15, color: _T.text2, height: 1.6),
+        ),
+        const SizedBox(height: _T.s32),
+        narrow
+            ? Wrap(spacing: _T.s12, runSpacing: _T.s12, children: buttons)
+            : Row(children: [buttons[0], const SizedBox(width: _T.s12), buttons[1]]),
+      ],
+    );
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -198,92 +273,22 @@ class _HeroSection extends StatelessWidget {
           stops: [0.0, 0.5, 1.0],
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(_T.s32, _T.s48, _T.s32, _T.s48),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            flex: 5,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+      padding: narrow
+          ? const EdgeInsets.fromLTRB(_T.s20, _T.s32, _T.s20, _T.s32)
+          : const EdgeInsets.fromLTRB(_T.s32, _T.s48, _T.s32, _T.s48),
+      child: narrow
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [copy, const SizedBox(height: _T.s32), const _HeroVisual()],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Text(
-                  'Turn every act\ninto a quest.',
-                  style: TextStyle(
-                    fontSize: 42,
-                    fontWeight: FontWeight.w900,
-                    color: _T.text1,
-                    height: 1.15,
-                    letterSpacing: -1.5,
-                  ),
-                ),
-                const SizedBox(height: _T.s20),
-                const Text(
-                  'Be the hero your community needs.',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w500,
-                    color: _T.primary,
-                    height: 1.3,
-                  ),
-                ),
-                const SizedBox(height: _T.s16),
-                const Text(
-                  'OnlyVolunteer bridges resource abundance and immediate\nneed. Find opportunities, donate, or get support.',
-                  style: TextStyle(fontSize: 15, color: _T.text2, height: 1.6),
-                ),
-                const SizedBox(height: _T.s32),
-                Row(
-                  children: [
-                    SizedBox(
-                      height: 52,
-                      child: FilledButton(
-                        onPressed: () => context.go('/opportunities'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _T.primary,
-                          padding: const EdgeInsets.symmetric(horizontal: _T.s24),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(_T.rMd),
-                          ),
-                        ),
-                        child: const Row(
-                          children: [
-                            Text('Get Started', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                            SizedBox(width: _T.s8),
-                            Icon(Icons.arrow_forward_rounded, size: 18),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: _T.s12),
-                    SizedBox(
-                      height: 52,
-                      child: OutlinedButton(
-                        onPressed: () => context.go('/opportunities'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _T.text1,
-                          side: const BorderSide(color: _T.borderLight, width: 1.5),
-                          padding: const EdgeInsets.symmetric(horizontal: _T.s24),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(_T.rMd),
-                          ),
-                        ),
-                        child: const Text('Learn More', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                      ),
-                    ),
-                  ],
-                ),
+                Expanded(flex: 5, child: copy),
+                const SizedBox(width: _T.s48),
+                const Expanded(flex: 4, child: _HeroVisual()),
               ],
             ),
-          ),
-          const SizedBox(width: _T.s48),
-          const Expanded(
-            flex: 4,
-            child: _HeroVisual(),
-          ),
-        ],
-      ),
     );
   }
 }

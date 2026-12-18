@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../models/volunteer_listing.dart';
 import '../../services/firestore_service.dart';
 import '../../core/theme.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 
 class VolunteerListingsScreen extends StatefulWidget {
   const VolunteerListingsScreen({super.key});
@@ -35,7 +36,7 @@ class _VolunteerListingsScreenState extends State<VolunteerListingsScreen> {
 
   Future<void> _load() async {
     setState(() { _loading = true; _lastDoc = null; });
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     final result = await _firestore.getVolunteerListingsPaginated(limit: 20);
     var list = result.list;
     if (_skillFilter != null) list = list.where((l) => l.skillsRequired.contains(_skillFilter)).toList();
@@ -74,7 +75,8 @@ class _VolunteerListingsScreenState extends State<VolunteerListingsScreen> {
   }
 
   Future<void> _toggleSaved(VolunteerListing listing) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (Demo.blockWrite(context)) return;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sign in to save')));
       return;
@@ -92,7 +94,8 @@ class _VolunteerListingsScreenState extends State<VolunteerListingsScreen> {
   }
 
   Future<void> _apply(BuildContext context, String listingId) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (Demo.blockWrite(context)) return;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sign in to apply')));
       return;

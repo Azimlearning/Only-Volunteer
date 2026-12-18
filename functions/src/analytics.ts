@@ -1,5 +1,6 @@
 import * as functions from 'firebase-functions';
 import * as admin from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { GEMINI_MODEL, getGeminiApiKey } from './gemini-config';
 import {
@@ -87,7 +88,7 @@ async function gatherOrganizerMetrics(uid: string): Promise<any> {
     });
   }
 
-  const now = admin.firestore.Timestamp.now().toDate();
+  const now = Timestamp.now().toDate();
   let activeCampaigns = 0;
   drivesSnap.docs.forEach((d) => {
     const end = d.data().endDate?.toDate?.();
@@ -134,7 +135,7 @@ async function gatherAdminMetrics(): Promise<any> {
 
 async function generateRoleBasedInsight(role: Role, metrics: any): Promise<{ descriptive: string; prescriptive: string }> {
   const promptDesc = getRoleBasedDescriptivePrompt(role, metrics);
-  const promptPres = getRoleBasedPrescriptivePrompt(role);
+  const promptPres = getRoleBasedPrescriptivePrompt(role, metrics);
 
   try {
     const [descResult, presResult] = await Promise.all([

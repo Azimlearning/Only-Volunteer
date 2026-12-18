@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../core/theme.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 
 class RequestSupportScreen extends StatefulWidget {
   const RequestSupportScreen({super.key});
@@ -66,9 +67,10 @@ class _RequestSupportScreenState extends State<RequestSupportScreen> {
       return;
     }
 
+    if (Demo.blockWrite(context)) return;
     setState(() => _submitting = true);
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
+      final uid = CurrentUser.uid;
       final ref = FirebaseFirestore.instance.collection('support_requests').doc();
       await ref.set({
         'id': ref.id,

@@ -1,0 +1,7 @@
+{
+  "name": "only-volunteer-demo",
+  "private": true,
+  "description": "Hosted demo of OnlyVolunteer: the Flutter web build in public/ plus a replay function for recorded AI answers.",
+  "engines": { "node": "22.x" },
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.6.0" }
+}

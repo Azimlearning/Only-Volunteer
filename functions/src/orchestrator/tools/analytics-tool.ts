@@ -1,4 +1,5 @@
 import * as admin from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { GEMINI_MODEL, getGeminiApiKey } from '../../gemini-config';
 import type { UserContext } from '../context-builder';
@@ -107,7 +108,7 @@ async function gatherOrganizerMetrics(uid: string): Promise<Record<string, numbe
     });
   }
 
-  const now = admin.firestore.Timestamp.now().toDate();
+  const now = Timestamp.now().toDate();
   let activeCampaigns = 0;
   drivesSnap.docs.forEach((d) => {
     const end = d.data().endDate?.toDate?.();

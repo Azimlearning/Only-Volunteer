@@ -7,6 +7,7 @@ import '../../services/auth_service.dart';
 import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../core/theme.dart';
+import '../../core/demo.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -355,7 +356,93 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
 
 
 
+  /// Demo build: sign in as the invented visitor. No Firebase Auth call is made.
+  Future<void> _continueAsDemoVisitor() async {
+    setState(() { _isLoading = true; _error = null; });
+    await Provider.of<AuthNotifier>(context, listen: false).signInAsDemoVisitor();
+    if (mounted) context.go('/home');
+  }
+
+  /// Demo build: replaces the sign-in form (email, Google and sign-up do not run in the hosted demo).
+  Widget _buildDemoPanel() {
+    Widget point(IconData icon, String text) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: 18, color: appCoral),
+              const SizedBox(width: 10),
+              Expanded(child: Text(text, style: GoogleFonts.dmSans(fontSize: 14, color: appMid, height: 1.4))),
+            ],
+          ),
+        );
+    return FadeTransition(
+      opacity: _fadeAnim,
+      child: SlideTransition(
+        position: _slideAnim,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Try OnlyVolunteer',
+                style: GoogleFonts.fraunces(fontSize: 36, fontWeight: FontWeight.w700, color: appDark, letterSpacing: -0.5),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'A hosted demo. No account needed.',
+                style: GoogleFonts.dmSans(fontSize: 15, color: appMuted),
+              ),
+              const SizedBox(height: 28),
+              Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [BoxShadow(color: appCoral.withValues(alpha: 0.4), blurRadius: 24, offset: const Offset(0, 8))],
+                  gradient: const LinearGradient(
+                    colors: [appCoral, Color(0xFFFF7A25)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: _isLoading ? null : _continueAsDemoVisitor,
+                    borderRadius: BorderRadius.circular(14),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 17),
+                      child: Center(
+                        child: _isLoading
+                            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                            : Text(
+                                'Continue as demo visitor',
+                                style: GoogleFonts.dmSans(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.2),
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 28),
+              point(Icons.person_outline, 'You browse as ${Demo.visitorName}, a volunteer in ${Demo.visitorLocation}.'),
+              point(Icons.public, 'Volunteer listings, donation drives and alerts are read live from the app\'s Firestore.'),
+              point(Icons.auto_awesome_outlined, 'AI answers are replayed from recordings of the real Gemini backend.'),
+              point(Icons.lock_outline, 'Read-only: nothing you create, apply for or donate is saved.'),
+              const SizedBox(height: 18),
+              Text('Run it with your own Firebase project:', style: GoogleFonts.dmSans(fontSize: 13, color: appMuted)),
+              const SizedBox(height: 4),
+              SelectableText(Demo.repoUrl, style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w600, color: appCoral)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildRightPanel() {
+    if (Demo.enabled) return _buildDemoPanel();
     return FadeTransition(
       opacity: _fadeAnim,
       child: SlideTransition(

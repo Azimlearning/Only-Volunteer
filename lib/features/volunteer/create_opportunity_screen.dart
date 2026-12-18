@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,6 +7,8 @@ import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/firestore_service.dart';
 import '../../core/theme.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 
 class CreateOpportunityScreen extends StatefulWidget {
   const CreateOpportunityScreen({super.key});
@@ -122,13 +123,14 @@ class _CreateOpportunityScreenState extends State<CreateOpportunityScreen> {
       );
       return;
     }
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Sign in to create an opportunity')),
       );
       return;
     }
+    if (Demo.blockWrite(context)) return;
     setState(() => _saving = true);
     try {
       final ref = FirebaseFirestore.instance.collection('volunteer_listings').doc();
@@ -139,7 +141,7 @@ class _CreateOpportunityScreenState extends State<CreateOpportunityScreen> {
         title: title,
         description: _descController.text.trim().isEmpty ? null : _descController.text.trim(),
         organizationId: uid,
-        organizationName: FirebaseAuth.instance.currentUser?.displayName ?? FirebaseAuth.instance.currentUser?.email,
+        organizationName: CurrentUser.displayName ?? CurrentUser.email,
         skillsRequired: _selectedSkills,
         location: _locationController.text.trim().isEmpty ? null : _locationController.text.trim(),
         lat: lat,

@@ -1,5 +1,6 @@
 import * as functions from 'firebase-functions';
 import * as admin from 'firebase-admin';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import axios from 'axios';
 import * as xml2js from 'xml2js';
 import { GoogleGenerativeAI } from '@google/generative-ai';
@@ -112,8 +113,8 @@ export async function runNewsAlertGeneration(userLocation?: string): Promise<{
           region: alert.region,
           severity: alert.severity,
           source: 'ai',
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
-          expiresAt: admin.firestore.Timestamp.fromDate(new Date(Date.now() + 12 * 3600000)),
+          createdAt: FieldValue.serverTimestamp(),
+          expiresAt: Timestamp.fromDate(new Date(Date.now() + 12 * 3600000)),
         });
         created++;
       } catch (e) {

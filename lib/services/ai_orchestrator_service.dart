@@ -1,4 +1,4 @@
-import 'package:cloud_functions/cloud_functions.dart';
+import '../core/demo.dart';
 
 /// Page context sent to the AI orchestrator (must match backend PageContext).
 enum PageContext {
@@ -37,8 +37,6 @@ class AIOrchestratorResponse {
 /// Calls the central AI orchestrator (handleAIRequest).
 /// Use for: main chatbot (tool routing) and page auto-execute.
 class AIOrchestratorService {
-  final _functions = FirebaseFunctions.instance;
-
   /// Call the orchestrator. [message] can be null for page auto-execute.
   Future<AIOrchestratorResponse> request({
     required String userId,
@@ -47,7 +45,7 @@ class AIOrchestratorService {
     bool autoExecute = false,
     Map<String, dynamic>? metadata,
   }) async {
-    final callable = _functions.httpsCallable('handleAIRequest');
+    final callable = Demo.callable('handleAIRequest');
     final result = await callable.call<Map<String, dynamic>>({
       'userId': userId,
       if (message != null && message.isNotEmpty) 'message': message,

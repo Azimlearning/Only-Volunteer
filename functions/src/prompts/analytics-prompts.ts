@@ -26,14 +26,15 @@ Active events: ${metrics.activeEvents ?? 0}`;
 }
 
 /** Role-based prescriptive (recommendations) for the analytics reporting page. */
-export function getRoleBasedPrescriptivePrompt(role: AnalyticsRole): string {
+export function getRoleBasedPrescriptivePrompt(role: AnalyticsRole, metrics: Record<string, unknown> = {}): string {
+  const data = `\nMetrics: ${JSON.stringify(metrics)}\nBase the suggestions on these metrics; do not ask for more information.`;
   if (role === 'volunteer') {
-    return `Give 2-3 short, actionable suggestions for this volunteer (e.g. try a new opportunity, set a small donation goal, reach the next tier).`;
+    return `Give 2-3 short, actionable suggestions for this volunteer (e.g. try a new opportunity, set a small donation goal, reach the next tier).${data}`;
   }
   if (role === 'ngo') {
-    return `Give 2-3 short, actionable recommendations for this organizer (e.g. recruit more volunteers, launch a campaign, hit a funding goal).`;
+    return `Give 2-3 short, actionable recommendations for this organizer (e.g. recruit more volunteers, launch a campaign, hit a funding goal).${data}`;
   }
-  return `Give 2-3 short admin recommendations (e.g. verify pending NGOs, highlight top events, address bottlenecks).`;
+  return `Give 2-3 short admin recommendations (e.g. verify pending NGOs, highlight top events, address bottlenecks).${data}`;
 }
 
 /** Platform-level descriptive insights (what happened). */

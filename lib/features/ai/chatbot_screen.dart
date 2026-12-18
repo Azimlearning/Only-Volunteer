@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +8,8 @@ import '../../models/app_user.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/gemini_service.dart';
 import '../../services/firestore_service.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 
 class ChatbotScreen extends StatefulWidget {
   const ChatbotScreen({super.key});
@@ -46,10 +47,10 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   }
 
   Future<void> _initialize() async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     if (uid != null) {
       final user = await _firestore.getUser(uid);
-      _appUser = user ?? AppUser(uid: uid, email: FirebaseAuth.instance.currentUser?.email ?? '');
+      _appUser = user ?? AppUser(uid: uid, email: CurrentUser.email ?? '');
       _locationSummary = _appUser?.location;
       final attendances = await _firestore.getAttendancesForUser(uid);
       _recentActivitySummary = [];
@@ -100,10 +101,12 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     String? toolUsed;
     dynamic toolData;
     try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid != null && _appUser != null) {
+      final uid = CurrentUser.uid;
+      if (uid != null && (_appUser != null || Demo.enabled)) {
         Map<String, dynamic>? metadata;
-        if (_lastToolUsed == 'match_me_mini' &&
+        // Demo build: recordings match the exact body, which never carried metadata.
+        if (!Demo.enabled &&
+            _lastToolUsed == 'match_me_mini' &&
             _lastToolData is Map &&
             (_lastToolData as Map).containsKey('matchMeState')) {
           metadata = {'matchMeState': (_lastToolData as Map)['matchMeState']};
@@ -123,33 +126,45 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       }
     } catch (e) {
       debugPrint('Chatbot error: $e');
-      try {
-        final uid = FirebaseAuth.instance.currentUser?.uid;
-        if (uid != null) {
-          reply = await _gemini.chatWithRAG(trimmed, uid);
-        } else {
-          reply = await _gemini.chat(trimmed);
-        }
-      } catch (e2) {
-        debugPrint('RAG fallback error: $e2');
+      if (Demo.enabled) {
+        // Demo build: no chatWithRAG recording and no Gemini key, so no fallbacks.
+        reply = Demo.notRecordedMessage;
+      } else {
         try {
-          reply = await _gemini.chat(trimmed);
-        } catch (e3) {
-          debugPrint('Client chat fallback error: $e3');
-          reply = Config.chatbotFallbackMessage;
+          final uid = CurrentUser.uid;
+          if (uid != null) {
+            reply = await _gemini.chatWithRAG(trimmed, uid);
+          } else {
+            reply = await _gemini.chat(trimmed);
+          }
+        } catch (e2) {
+          debugPrint('RAG fallback error: $e2');
+          try {
+            reply = await _gemini.chat(trimmed);
+          } catch (e3) {
+            debugPrint('Client chat fallback error: $e3');
+            reply = Config.chatbotFallbackMessage;
+          }
         }
       }
     }
     if (mounted) {
       setState(() {
         _messages.add(MapEntry(false, reply));
-        _lastSuggestions = suggestions;
+        // Demo build: the bot's own suggestions were not recorded; offer the recorded questions not asked yet.
+        _lastSuggestions = Demo.enabled ? _demoQuestionsNotAsked() : suggestions;
         _lastToolUsed = toolUsed;
         _lastToolData = toolData;
         _loading = false;
       });
       _scrollToBottom();
     }
+  }
+
+  /// Demo build: the recorded questions the visitor has not sent yet.
+  List<String> _demoQuestionsNotAsked() {
+    final asked = _messages.where((m) => m.key).map((m) => m.value).toSet();
+    return Demo.chatQuestions.where((q) => !asked.contains(q)).toList();
   }
 
   void _scrollToBottom() {
@@ -325,10 +340,18 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                           style: TextStyle(color: Colors.grey[700], height: 1.4),
                         ),
                       ),
+                      if (Demo.enabled)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Text(
+                            'Try one: this demo replays answers recorded from the real OnlyVolunteer AI.',
+                            style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                          ),
+                        ),
                       Wrap(
                         spacing: 10,
                         runSpacing: 10,
-                        children: _suggestionChips.map((label) {
+                        children: (Demo.enabled ? Demo.chatQuestions : _suggestionChips).map((label) {
                           return ActionChip(
                             label: Text(label),
                             onPressed: _loading ? null : () => _send(label),

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/volunteer_listing.dart';
 import '../../services/firestore_service.dart';
 import '../../core/theme.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 
 class RequestSupportScreen extends StatefulWidget {
   const RequestSupportScreen({super.key});
@@ -103,12 +104,13 @@ class _RequestSupportScreenState extends State<RequestSupportScreen> {
       return;
     }
 
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
     if (uid == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Sign in to submit a request')));
       return;
     }
 
+    if (Demo.blockWrite(context)) return;
     setState(() => _saving = true);
     try {
       final lat = double.tryParse(_latController.text.trim());
@@ -131,7 +133,7 @@ class _RequestSupportScreenState extends State<RequestSupportScreen> {
         title: title,
         description: _descController.text.trim().isEmpty ? null : _descController.text.trim(),
         organizationId: null, // Request-based, not NGO-created
-        organizationName: _visibility == RequestVisibility.private ? 'Anonymous Requester' : (FirebaseAuth.instance.currentUser?.displayName ?? 'Individual Requester'),
+        organizationName: _visibility == RequestVisibility.private ? 'Anonymous Requester' : (CurrentUser.displayName ?? 'Individual Requester'),
         skillsRequired: [_category!],
         location: _addressController.text.trim().isEmpty ? null : _addressController.text.trim(),
         lat: lat,

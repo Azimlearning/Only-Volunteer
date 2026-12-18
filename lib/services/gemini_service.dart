@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode, debugPrint;
 import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:http/http.dart' as http;
 import '../core/config.dart';
+import '../core/demo.dart';
 import '../models/app_user.dart';
 import '../models/donation_drive.dart';
 import '../models/volunteer_listing.dart';
@@ -301,7 +301,7 @@ Draft a short, clear alert title and 1-2 sentence summary for volunteers. Be fac
   /// RAG-powered chat using Cloud Functions (with semantic search)
   Future<String> chatWithRAG(String message, String userId) async {
     try {
-      final callable = FirebaseFunctions.instance.httpsCallable('chatWithRAG');
+      final callable = Demo.callable('chatWithRAG');
       final result = await callable.call({
         'message': message,
         'userId': userId,
@@ -333,11 +333,9 @@ Draft a short, clear alert title and 1-2 sentence summary for volunteers. Be fac
   /// Web: call HTTP endpoint with CORS so browser allows the request.
   Future<OrchestratorResult> _chatWithOrchestratorHttpFull(String message, String userId, {String pageContext = 'chat', Map<String, dynamic>? metadata}) async {
     try {
-      final projectId = Firebase.app().options.projectId ?? 'onlyvolunteer-e3066';
-      final url = Uri.parse(
-        'https://us-central1-$projectId.cloudfunctions.net/handleAIRequestHttp',
-      );
-      final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+      final url = Uri.parse('${Demo.functionsBase}/handleAIRequestHttp');
+      // Demo build: the visitor has no Firebase Auth account, so no token (the replay does not need one).
+      final idToken = Demo.enabled ? null : await FirebaseAuth.instance.currentUser?.getIdToken();
       final body = jsonEncode({
         'userId': userId,
         'message': message,
@@ -361,6 +359,7 @@ Draft a short, clear alert title and 1-2 sentence summary for volunteers. Be fac
           );
       if (response.statusCode != 200) {
         if (kDebugMode) debugPrint('handleAIRequestHttp error: ${response.statusCode} ${response.body}');
+        if (Demo.enabled) return OrchestratorResult(text: _demoReplayMessage(response.body), suggestions: []);
         final fallback = await _fallbackToRagOrDirect(message, userId);
         return OrchestratorResult(text: fallback, suggestions: []);
       }
@@ -390,7 +389,18 @@ Draft a short, clear alert title and 1-2 sentence summary for volunteers. Be fac
     }
   }
 
+  /// Demo build: the replay answers a question it has no recording for with 404 and JSON {"message": ...}.
+  static String _demoReplayMessage(String body) {
+    try {
+      final message = (jsonDecode(body) as Map<String, dynamic>)['message'];
+      if (message is String && message.isNotEmpty) return message;
+    } catch (_) {}
+    return Demo.notRecordedMessage;
+  }
+
   Future<String> _fallbackToRagOrDirect(String message, String userId) async {
+    // Demo build: there is no chatWithRAG recording and no Gemini key, so do not fall back.
+    if (Demo.enabled) return Demo.notRecordedMessage;
     try {
       return chatWithRAG(message, userId);
     } catch (e) {
@@ -402,8 +412,7 @@ Draft a short, clear alert title and 1-2 sentence summary for volunteers. Be fac
   /// Non-web (mobile/desktop): use callable.
   Future<OrchestratorResult> _chatWithOrchestratorCallableFull(String message, String userId, {String pageContext = 'chat', Map<String, dynamic>? metadata}) async {
     try {
-      final functions = FirebaseFunctions.instanceFor(region: 'us-central1');
-      final callable = functions.httpsCallable('handleAIRequest');
+      final callable = Demo.callable('handleAIRequest');
       final result = await callable
           .call({
             'userId': userId,

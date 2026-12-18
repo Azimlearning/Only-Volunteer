@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/theme.dart';
+import '../../core/demo.dart';
 
 class TestFunctionsScreen extends StatefulWidget {
   const TestFunctionsScreen({super.key});
@@ -21,7 +21,7 @@ class _TestFunctionsScreenState extends State<TestFunctionsScreen> {
     });
 
     try {
-      final callable = FirebaseFunctions.instance.httpsCallable(functionName);
+      final callable = Demo.callable(functionName);
       final result = await callable.call();
       
       setState(() {

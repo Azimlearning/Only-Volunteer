@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../models/app_user.dart';
@@ -11,6 +10,8 @@ import '../volunteer/my_activities_screen.dart';
 import '../opportunities/my_requests_screen.dart';
 import '../analytics/analytics_screen.dart';
 import '../admin/developer_screen.dart';
+import '../../core/current_user.dart';
+import '../../core/demo.dart';
 
 enum _ProfileSection { home, personalInfo, myActivity, myRequest, analytics, developer }
 
@@ -28,7 +29,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthNotifier>();
     final user = auth.appUser;
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = CurrentUser.uid;
 
     if (user == null || uid == null) {
       return const Center(child: Text('Please sign in to view your profile'));
@@ -151,7 +152,7 @@ class _ProfileSidebar extends StatelessWidget {
             selected: selected == _ProfileSection.analytics,
             onTap: () => onSelect(_ProfileSection.analytics),
           ),
-          if (user.role == UserRole.admin)
+          if (user.role == UserRole.admin && !Demo.enabled)
             _SidebarTile(
               icon: Icons.science,
               label: 'Developer',
@@ -354,6 +355,7 @@ class _SetLocationButtonState extends State<_SetLocationButton> {
   bool _loading = false;
 
   Future<void> _showSetLocationOptions() async {
+    if (Demo.blockWrite(context)) return;
     final choice = await showModalBottomSheet<String>(
       context: context,
       builder: (ctx) => SafeArea(

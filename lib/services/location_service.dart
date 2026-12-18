@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../core/demo.dart';
 
 /// Malaysian states/regions for manual location selection (profile My Location).
 const List<String> malaysianStates = [
@@ -28,6 +29,8 @@ class LocationService {
 
   /// Get user's current location. Returns null if unavailable or denied.
   static Future<LocationData?> getCurrentLocation() async {
+    // Demo build: never ask the browser for location; screens fall back to the visitor's profile (Kuala Lumpur).
+    if (Demo.enabled) return null;
     if (_cached != null && _cachedAt != null) {
       if (DateTime.now().difference(_cachedAt!) < _cacheDuration) {
         return _cached;

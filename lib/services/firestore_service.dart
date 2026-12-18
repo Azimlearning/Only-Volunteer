@@ -11,6 +11,7 @@ import '../models/donation.dart';
 import '../models/feed_comment.dart';
 import '../models/micro_donation_request.dart';
 import '../core/config.dart';
+import '../core/demo.dart';
 
 class FirestoreService {
   FirestoreService({FirebaseFirestore? firestore})
@@ -33,21 +34,26 @@ class FirestoreService {
   static const _microDonations = 'micro_donations';
 
   Future<AppUser?> getUser(String uid) async {
+    // Demo build: users/{uid} needs a signed-in user; the visitor's profile lives in memory.
+    if (Demo.enabled) return uid == Demo.visitorUid ? Demo.visitor : null;
     final doc = await _db.collection(_users).doc(uid).get();
     if (doc.exists && doc.data() != null) return AppUser.fromFirestore(doc);
     return null;
   }
 
   Future<void> setUser(AppUser user) async {
+    Demo.guardWrite();
     await _db.collection(_users).doc(user.uid).set(user.toMap(), SetOptions(merge: true));
   }
 
   Future<void> updateUserPoints(String uid, int delta) async {
+    Demo.guardWrite();
     await _db.collection(_users).doc(uid).update({'points': FieldValue.increment(delta)});
   }
 
   /// Returns the first user document id with role 'ngo' or 'org'; null if none.
   Future<String?> getFirstNgoUserId() async {
+    if (Demo.enabled) return null;
     final snap = await _db.collection(_users).get();
     for (final doc in snap.docs) {
       final role = doc.data()['role']?.toString();
@@ -58,6 +64,7 @@ class FirestoreService {
 
   /// Partial update of user document (e.g. location only). Merges into existing doc.
   Future<void> updateUserFields(String uid, Map<String, dynamic> fields) async {
+    Demo.guardWrite();
     if (fields.isEmpty) return;
     await _db.collection(_users).doc(uid).update(fields);
   }
@@ -79,6 +86,7 @@ class FirestoreService {
   }
 
   Future<void> addAidResource(AidResource resource) async {
+    Demo.guardWrite();
     await _db.collection(_aidResources).doc(resource.id).set(resource.toMap());
   }
 
@@ -100,19 +108,23 @@ class FirestoreService {
   }
 
   Future<void> addDonationDrive(DonationDrive drive) async {
+    Demo.guardWrite();
     await _db.collection(_donationDrives).doc(drive.id).set(drive.toMap());
   }
 
   Future<void> updateDriveRaised(String driveId, double amount) async {
+    Demo.guardWrite();
     await _db.collection(_donationDrives).doc(driveId).update({'raisedAmount': FieldValue.increment(amount)});
   }
 
   Future<void> addDonation(Donation donation) async {
+    Demo.guardWrite();
     await _db.collection(_donations).doc(donation.id).set(donation.toMap());
     await updateUserPoints(donation.userId, Config.pointsPerDonationBonus);
   }
 
   Future<List<Donation>> getDonationsByUser(String userId) async {
+    if (Demo.enabled) return [];
     try {
       final snap = await _db.collection(_donations).where('userId', isEqualTo: userId).get();
       final list = snap.docs.map((d) => Donation.fromFirestore(d)).toList();
@@ -171,23 +183,28 @@ class FirestoreService {
   static const _savedListings = 'saved_listings';
 
   Future<List<String>> getSavedListingIds(String userId) async {
+    if (Demo.enabled) return [];
     final snap = await _db.collection(_users).doc(userId).collection(_savedListings).get();
     return snap.docs.map((d) => d.id).toList();
   }
 
   Future<void> addSavedListing(String userId, String listingId) async {
+    Demo.guardWrite();
     await _db.collection(_users).doc(userId).collection(_savedListings).doc(listingId).set({'savedAt': FieldValue.serverTimestamp()});
   }
 
   Future<void> removeSavedListing(String userId, String listingId) async {
+    Demo.guardWrite();
     await _db.collection(_users).doc(userId).collection(_savedListings).doc(listingId).delete();
   }
 
   Future<void> addVolunteerListing(VolunteerListing listing) async {
+    Demo.guardWrite();
     await _db.collection(_volunteerListings).doc(listing.id).set(listing.toMap());
   }
 
   Future<void> applyToListing(String listingId, String userId) async {
+    Demo.guardWrite();
     await _db.collection(_applications).add({
       'listingId': listingId,
       'userId': userId,
@@ -198,6 +215,7 @@ class FirestoreService {
   }
 
   Future<List<Attendance>> getAttendancesForUser(String userId) async {
+    if (Demo.enabled) return [];
     try {
       final snap = await _db.collection(_attendances).where('userId', isEqualTo: userId).get();
       final list = snap.docs.map((d) => Attendance.fromFirestore(d)).toList();
@@ -210,6 +228,7 @@ class FirestoreService {
   }
 
   Future<void> addAttendance(Attendance attendance) async {
+    Demo.guardWrite();
     await _db.collection(_attendances).doc(attendance.id).set(attendance.toMap());
     if (attendance.verified && attendance.hours != null && attendance.hours! > 0) {
       final points = (attendance.hours! * Config.pointsPerVolunteerHour).round();
@@ -218,6 +237,7 @@ class FirestoreService {
   }
 
   Future<void> addECertificate(ECertificate cert) async {
+    Demo.guardWrite();
     await _db.collection(_eCertificates).doc(cert.id).set(cert.toMap());
   }
 
@@ -239,6 +259,7 @@ class FirestoreService {
   }
 
   Future<void> addAlert(Alert alert) async {
+    Demo.guardWrite();
     await _db.collection(_alerts).doc(alert.id).set(alert.toMap());
   }
 
@@ -247,10 +268,12 @@ class FirestoreService {
   }
 
   Future<void> addFeedPost(FeedPost post) async {
+    Demo.guardWrite();
     await _db.collection(_feedPosts).doc(post.id).set(post.toMap());
   }
 
   Future<void> incrementLikes(String postId) async {
+    Demo.guardWrite();
     await _db.collection(_feedPosts).doc(postId).update({'likes': FieldValue.increment(1)});
   }
 
@@ -260,11 +283,13 @@ class FirestoreService {
   }
 
   Future<void> addFeedComment(FeedComment comment) async {
+    Demo.guardWrite();
     await _db.collection(_feedComments).doc(comment.id).set(comment.toMap());
     await _db.collection(_feedPosts).doc(comment.postId).update({'commentCount': FieldValue.increment(1)});
   }
 
   Future<void> reportPost(String postId, String userId, String reason) async {
+    Demo.guardWrite();
     await _db.collection(_reports).add({
       'postId': postId,
       'userId': userId,
@@ -274,11 +299,13 @@ class FirestoreService {
   }
 
   Future<List<AppUser>> getLeaderboard({int limit = 20}) async {
+    if (Demo.enabled) return _demoLeaderboard();
     final snap = await _db.collection(_users).orderBy('points', descending: true).limit(limit).get();
     return snap.docs.map((d) => AppUser.fromFirestore(d)).toList();
   }
 
   Future<Map<String, int>> getAnalyticsCounts() async {
+    if (Demo.enabled) return {'users': 0, 'listings': 0, 'drives': 0, 'certificates': 0, 'attendances': 0};
     final usersSnap = await _db.collection(_users).get();
     final listingsSnap = await _db.collection(_volunteerListings).get();
     final drivesSnap = await _db.collection(_donationDrives).get();
@@ -294,6 +321,7 @@ class FirestoreService {
   }
 
   Future<double> getTotalDonations() async {
+    if (Demo.enabled) return Demo.visitorDonationsRm;
     final snap = await _db.collection(_donations).get();
     double total = 0;
     for (final doc in snap.docs) {
@@ -307,6 +335,8 @@ class FirestoreService {
 
   /// User: total hours from attendances, total RM from donations, points from user doc.
   Future<({double hoursVolunteerism, double rmDonations, int points})> getUserAnalyticsMetrics(String userId) async {
+    // Demo build: the visitor's invented activity (the recorded AI insight was generated from these numbers).
+    if (Demo.enabled) return (hoursVolunteerism: Demo.visitorHours, rmDonations: Demo.visitorDonationsRm, points: Demo.visitorPoints);
     try {
       final attendances = await getAttendancesForUser(userId);
       final hoursVolunteerism = attendances.fold<double>(0, (s, a) => s + (a.hours ?? 0));
@@ -322,6 +352,7 @@ class FirestoreService {
 
   /// Organizer: total volunteers (distinct users on org listings/drives), active campaigns count, impact funds (donations to org drives).
   Future<({int totalVolunteers, int activeCampaigns, double impactFunds})> getOrganizerAnalyticsMetrics(String uid) async {
+    if (Demo.enabled) return (totalVolunteers: 0, activeCampaigns: 0, impactFunds: 0.0);
     try {
       final drivesSnap = await _db.collection(_donationDrives).where('ngoId', isEqualTo: uid).get();
       final listingsSnap = await _db.collection(_volunteerListings).where('organizationId', isEqualTo: uid).get();
@@ -374,6 +405,7 @@ class FirestoreService {
 
   /// Admin: user count, org (NGO) count, active events (listings + drives).
   Future<({int numberOfUsers, int numberOfOrganisations, int activeEvents})> getAdminAnalyticsMetrics() async {
+    if (Demo.enabled) return (numberOfUsers: 0, numberOfOrganisations: 0, activeEvents: 0);
     try {
       final counts = await getAnalyticsCounts();
       final usersSnap = await _db.collection(_users).get();
@@ -420,10 +452,12 @@ class FirestoreService {
   }
 
   Future<void> addMicroDonationRequest(MicroDonationRequest request) async {
+    Demo.guardWrite();
     await _db.collection(_microDonations).doc(request.id).set(request.toMap());
   }
 
   Future<void> fulfillMicroDonation(String requestId, String fulfillerId) async {
+    Demo.guardWrite();
     await _db.collection(_microDonations).doc(requestId).update({
       'status': 'fulfilled',
       'fulfilledBy': fulfillerId,
@@ -432,6 +466,7 @@ class FirestoreService {
   }
 
   Future<void> cancelMicroDonation(String requestId) async {
+    Demo.guardWrite();
     await _db.collection(_microDonations).doc(requestId).update({
       'status': 'cancelled',
       'updatedAt': FieldValue.serverTimestamp(),
@@ -439,10 +474,29 @@ class FirestoreService {
   }
 
   Future<void> updateMicroDonationRequest(MicroDonationRequest request) async {
+    Demo.guardWrite();
     await _db.collection(_microDonations).doc(request.id).set(request.toMap(), SetOptions(merge: true));
   }
 
   Future<void> deleteMicroDonationRequest(String requestId) async {
+    Demo.guardWrite();
     await _db.collection(_microDonations).doc(requestId).delete();
+  }
+
+  /// Demo build: an invented leaderboard that includes the visitor (the real one reads users, which needs sign-in).
+  static List<AppUser> _demoLeaderboard() {
+    AppUser entry(String id, String name, int points) =>
+        AppUser(uid: id, email: '', displayName: name, points: points);
+    final list = [
+      entry('demo-1', 'Aisyah R.', 340),
+      entry('demo-2', 'Daniel Tan', 275),
+      entry('demo-3', 'Priya N.', 210),
+      entry('demo-4', 'Hafiz M.', 165),
+      Demo.visitor,
+      entry('demo-5', 'Mei Ling', 95),
+      entry('demo-6', 'Arjun S.', 60),
+    ];
+    list.sort((a, b) => b.points.compareTo(a.points));
+    return list;
   }
 }

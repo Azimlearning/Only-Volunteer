@@ -1,8 +1,8 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import '../core/demo.dart';
 
-const String _triggerUrl =
-    'https://us-central1-onlyvolunteer-e3066.cloudfunctions.net/triggerNewsAlerts';
+String get _triggerUrl => '${Demo.functionsBase}/triggerNewsAlerts';
 
 class AlertGenerationResult {
   final bool ok;
@@ -38,6 +38,8 @@ class AlertGenerationResult {
 
 /// Triggers AI alert generation. Pass userLocation (e.g. "Selangor") if known.
 Future<AlertGenerationResult> triggerNewsAlertsGeneration({String? userLocation}) async {
+  // Demo build: the recorded answer was made for exactly this query.
+  if (Demo.enabled) userLocation = Demo.visitorLocation;
   try {
     final uri = Uri.parse(_triggerUrl).replace(
       queryParameters: userLocation != null ? {'location': userLocation} : null,

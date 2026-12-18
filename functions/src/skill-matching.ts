@@ -1,5 +1,6 @@
 import * as functions from 'firebase-functions';
 import * as admin from 'firebase-admin';
+import { Timestamp } from 'firebase-admin/firestore';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { GEMINI_MODEL, getGeminiApiKey } from './gemini-config';
 import { buildSkillMatchExplanationPrompt } from './prompts/match-me';
@@ -22,7 +23,7 @@ export const matchVolunteerToActivities = functions.https.onCall(async (data, co
     }
 
     // Get all active activities
-    const now = admin.firestore.Timestamp.now();
+    const now = Timestamp.now();
     const activitiesSnapshot = await admin.firestore()
       .collection('volunteer_listings')
       .where('startTime', '>', now)

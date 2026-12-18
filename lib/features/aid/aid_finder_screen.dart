@@ -15,6 +15,7 @@ import '../../services/aid_generation_service.dart';
 import '../../services/location_service.dart';
 import '../../core/config.dart';
 import '../../core/theme.dart';
+import '../../core/demo.dart';
 
 const String _keyLastAidGeneratedAt = 'lastAidGeneratedAt';
 
@@ -143,6 +144,13 @@ class _AidFinderScreenState extends State<AidFinderScreen> {
 
   Future<void> _generateAid({bool silent = false}) async {
     if (_generating || !mounted) return;
+    if (Demo.enabled) {
+      // Hosted demo: generation is not replayed; the list already shows this function's real output from Firestore.
+      if (!silent) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(Demo.aidGenerationMessage)));
+      }
+      return;
+    }
     setState(() => _generating = true);
     try {
       final result = await AidGenerationService.generate(
