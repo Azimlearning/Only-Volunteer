@@ -11,6 +11,7 @@ A public demo of the OnlyVolunteer app submitted to KitaHack 2026 by team DANG W
 |---|---|
 | The Flutter web app (every screen, navigation, maps, charts) | Real, built from this branch with `--dart-define=DEMO=1` |
 | Opportunities, donation drives, aid resources, micro-donation requests, alerts | Real: read live from the project's Firestore (public, read-only collections) |
+| Alerts page | Every alert the AI news monitor stored has expired (the last run was in May 2026), so the demo build lists the latest stored alerts under a note saying they have expired. Refresh replays the recorded `triggerNewsAlerts` run, which only returns a count ("created 5 alerts") and cannot save anything, so the list does not change and a message says so |
 | Match Me, AI Analytics, AI News Alerts, the chatbot with tool calling | **Replayed**: answers recorded from the real Gemini-backed Cloud Functions, served by `demo-site/api/demo.ts` |
 | Aid Finder | The list is real (the AI function's earlier output, read live from Firestore, marked `source: ai`). The "generate" button is **not replayed**: in Dec 2026 Gemini refused that long request with an instant 503 on every model tried, so the demo says so instead of showing an error |
 | Sign-in | Replaced by "Continue as demo visitor": an invented volunteer profile (Kuala Lumpur, 14 hours, RM 150, 120 points); no Firebase Auth account |

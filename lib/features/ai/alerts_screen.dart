@@ -7,6 +7,7 @@ import '../../models/alert.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/firestore_service.dart';
 import '../../services/alerts_service.dart';
+import '../../core/demo.dart';
 import '../../core/theme.dart';
 
 class AlertsScreen extends StatefulWidget {
@@ -63,8 +64,11 @@ class _AlertsScreenState extends State<AlertsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(result.ok ? 'Alerts updated successfully' : result.message),
-            backgroundColor: result.ok ? Colors.green : Colors.red,
+            // Demo build: the replayed run saves nothing, so do not claim the list was updated.
+            content: Text(Demo.enabled && result.ok
+                ? Demo.alertsRefreshMessage
+                : (result.ok ? 'Alerts updated successfully' : result.message)),
+            backgroundColor: Demo.enabled && result.ok ? null : (result.ok ? Colors.green : Colors.red),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -242,6 +246,11 @@ class _AlertsScreenState extends State<AlertsScreen> {
                 return a.expiresAt!.isAfter(now);
               }).toList();
 
+              // Demo build: every stored alert has expired (the news monitor no longer runs), so list the latest
+              // ones the AI recorded, under a note that says so.
+              final showExpired = Demo.enabled && activeAlerts.isEmpty && alerts.isNotEmpty;
+              if (showExpired) activeAlerts.addAll(alerts);
+
               if (activeAlerts.isEmpty) {
                 return RefreshIndicator(
                   onRefresh: _onRefresh,
@@ -281,8 +290,32 @@ class _AlertsScreenState extends State<AlertsScreen> {
                 onRefresh: _onRefresh,
                 child: ListView.builder(
                 padding: const EdgeInsets.all(kPagePadding),
-                itemCount: activeAlerts.length,
+                itemCount: activeAlerts.length + (showExpired ? 1 : 0),
                 itemBuilder: (_, i) {
+                  if (showExpired) {
+                    if (i == 0) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 16),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(kCardRadius),
+                          border: Border.all(color: Colors.amber.shade700.withOpacity(0.4)),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.history, size: 20, color: Colors.amber.shade900),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(Demo.expiredAlertsMessage,
+                                  style: TextStyle(fontSize: 13, color: Colors.grey[800], height: 1.3)),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    i -= 1;
+                  }
                   final a = activeAlerts[i];
                   final typeColor = _getTypeColor(a.type);
                   final severityColor = _getSeverityColor(a.severity);
@@ -403,7 +436,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                                   Icon(Icons.access_time, size: 14, color: Colors.grey[500]),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Expires: ${_formatDate(a.expiresAt)}',
+                                    '${showExpired ? 'Expired' : 'Expires'}: ${_formatDate(a.expiresAt)}',
                                     style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                                   ),
                                 ],
