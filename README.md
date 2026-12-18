@@ -106,7 +106,8 @@ More detail: [docs/project_documentation.md](docs/project_documentation.md) and 
 
 ## Honest limits
 
-- The live demo's Aid Finder map does not render yet (the Google Cloud project behind the Maps key has billing disabled), and its Alerts page is empty because the stored alerts have expired; the last two screenshots are from the event build.
+- The live demo's Aid Finder map does not render yet: the Google Cloud project behind the Maps key has billing disabled. Its screenshot is from the event build.
+- The news monitor no longer runs, so the live Alerts page lists the latest alerts it stored (May 2026) under a note that they have expired.
 - In the live demo, Match Me, AI Analytics, AI News Alerts and the chatbot replay recorded answers; a question that was not recorded gets a message saying so. The Aid Finder "generate" button is not replayed, because Gemini refused that request when the demo was recorded. Sign-in is replaced by an invented demo profile.
 - This was built for a hackathon. The repo has **no automated test suite** yet, and no figure in this README comes from a test run.
 - All numbers in the screenshots come from seeded demo data or the invented demo visitor, not from real users.
@@ -187,7 +188,7 @@ Aligned with the UN Sustainable Development Goals **1** No Poverty, **2** Zero H
 
 ## Screens
 
-Captured from the [live demo](https://only-volunteer.vercel.app) signed in as the demo visitor, except the last two, which are from the event build (see [Honest limits](#honest-limits)).
+Captured from the [live demo](https://only-volunteer.vercel.app) signed in as the demo visitor, except Aid Finder, which is from the event build because the live map needs Google Maps billing (see [Honest limits](#honest-limits)).
 
 <table>
   <tr>
@@ -204,7 +205,7 @@ Captured from the [live demo](https://only-volunteer.vercel.app) signed in as th
   </tr>
   <tr>
     <td width="50%"><img src="docs/readme/aid-finder.jpg" alt="Aid Finder with a list of aid resources and a map of Kuala Lumpur"><br><sub><b>Aid Finder</b> (event build). Search, category filter, results and a map.</sub></td>
-    <td width="50%"><img src="docs/readme/alerts.jpg" alt="Emergency Alerts list with severity labels and locations"><br><sub><b>Emergency alerts</b> (event build). News-driven alerts with severity, place and expiry.</sub></td>
+    <td width="50%"><img src="docs/readme/alerts.jpg" alt="Emergency Alerts with a demo note and alerts for Ipoh, Sabah and Kelantan"><br><sub><b>Emergency alerts.</b> The latest alerts the AI news monitor stored, marked as expired.</sub></td>
   </tr>
 </table>
 
